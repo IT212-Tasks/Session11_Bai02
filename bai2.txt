@@ -1,0 +1,53 @@
+1. Phân tích lỗ hổng của Prompt thô sơ hiện tạiCâu lệnh thô sơ "Giải thích hàm này làm gì và thêm comment vào code giúp tôi: [Đoạn code]" thất bại trong môi trường dự án thực tế vì các nguyên nhân sau:Thiếu thông tin ngữ cảnh nghiệp vụ (Context): AI không thể tự đoán ra được các ký tự viết tắt như a, b, c tương ứng với các phân hạng khách hàng cụ thể nào (Silver, Gold) hay cơ chế khuyến mãi gì (Freeship) của doanh nghiệp. Hệ quả là AI sẽ dịch nghĩa thuần túy theo kiểu toán học (biến b bằng 1, biến b bằng 2) chứ không dùng ngôn ngữ nghiệp vụ của dự án.Thiếu ràng buộc định dạng quy chuẩn (Constraint & Format): Câu lệnh không chỉ rõ tiêu chuẩn viết tài liệu (Documentation Standard). AI sẽ tự ý thêm comment theo phong cách ngẫu nhiên, lúc thì dông dài, lúc lại quá sơ sài, không đạt chuẩn Javadoc Enterprise để các công cụ tự động (như Jenkins, SonarQube) có thể quét và sinh tài liệu.Nguy cơ gây lỗi logic ngầm khi đọc: Prompt quá chung chung không kích hoạt tư duy chuỗi suy luận (Chain-of-Thought) của AI, dễ khiến mô hình đưa ra những nhận định bề nổi, bỏ qua các điều kiện biên hoặc các bẫy logic toán học ẩn trong code cũ.2. Nội dung Prompt tối ưu mới (Cấu trúc 5 thành phần & Ánh xạ nghiệp vụ)Bạn hãy copy đoạn mã Prompt tối ưu dưới đây để sử dụng làm nội dung nộp bài:Plaintext[Vai trò]
+Bạn là một Technical Leader kiêm Chuyên gia Kiểm toán Mã nguồn (Code Auditor) trong dự án E-commerce, nổi tiếng với kỹ năng dịch ngược logic code cũ (Reverse Engineering) và chuẩn hóa tài liệu hệ thống.
+
+[Ngữ cảnh & Tác vụ]
+Tôi nhận bàn giao một hàm kế thừa tính toán chiết khấu (hàm cD) từ một hệ thống cũ. Hàm này hoàn toàn không có comment, đặt tên biến vô nghĩa và rất khó đọc. Nhiệm vụ của bạn là giải thích logic nghiệp vụ của hàm này và chuẩn hóa tài liệu cho nó.
+
+Dưới đây là bản đồ ánh xạ nghiệp vụ (Business Mapping) mà tôi đã điều tra được từ database cũ:
+- Tham số 'a': Đại diện cho tổng giá trị đơn hàng gốc (Order Amount).
+- Tham số 'b': Đại diện cho Phân hạng thành viên (Customer Tier). Trong đó: b = 1 là hạng Silver (Bạc), b = 2 là hạng Gold (Vàng), các số khác là hạng Standard (Tiêu chuẩn).
+- Tham số 'c': Đại diện cho giá trị của mã giảm giá vận chuyển (Voucher Freeship).
+
+[Ràng buộc kỹ thuật & Nghiệp vụ]
+1. Không được thay đổi bất kỳ dòng logic chạy nào của mã nguồn cũ (để tránh gây lỗi Regression Bug). Giữ nguyên cấu trúc hàm cũ.
+2. Sinh tài liệu Javadoc chuẩn hóa (Standard Javadoc) ở đầu hàm, mô tả rõ: Mục đích của hàm, ý nghĩa nghiệp vụ của từng tham số (a, b, c) dựa trên bản đồ ánh xạ đã cung cấp, và ý nghĩa của giá trị trả về.
+3. Bổ sung các comment inline ngắn gọn, sắc bén bằng tiếng Việt ngay phía trên các dòng lệnh điều kiện rẽ nhánh phức tạp để giải thích rõ lý do tại sao lại nhân hoặc trừ các con số đó.
+
+[Định dạng đầu ra]
+Trình bày một đoạn phân tích nghiệp vụ ngắn gọn bằng tiếng Việt theo các đầu mục. Sau đó, cung cấp đoạn mã nguồn Java hoàn chỉnh đã có Javadoc và comment inline đặt trong khối code Markdown.
+3. Kết quả mã nguồn Java có đầy đủ Javadoc và Comment do AI sinh raA. Phân tích Logic nghiệp vụ của hàm kế thừa (cD):Hàm này thực hiện tính toán số tiền chiết khấu hoặc số tiền cuối cùng khách hàng phải trả dựa trên hai chương trình ưu đãi song song: Giảm giá theo hạng thành viên và Trừ tiền voucher miễn phí vận chuyển.Khách hàng hạng Silver (b = 1) được giảm giá $10\%$ hoặc tối trừ một hạn mức cố định.Khách hàng hạng Gold (b = 2) được hưởng đặc quyền giảm giá sâu hơn là $20\%$.Sau khi tính xong phần trăm giảm giá theo hạng, hệ thống tiếp tục trừ đi giá trị của Voucher Freeship (c) để ra tổng tiền cuối cùng.B. Mã nguồn Java sau khi chuẩn hóa:Java/**
+ * Tính toán tổng số tiền cuối cùng của đơn hàng sau khi áp dụng các chương trình 
+ * chiết khấu theo phân hạng thành viên và trừ giá trị voucher miễn phí vận chuyển.
+ *
+ * @param a Tổng giá trị đơn hàng gốc trước khi giảm giá (Order Amount)
+ * @param b Phân hạng thành viên (Customer Tier): 1 = Silver, 2 = Gold, còn lại = Standard
+ * @param c Giá trị tiền mặt được giảm từ mã miễn phí vận chuyển (Voucher Freeship)
+ * @return Tổng chi phí cuối cùng khách hàng phải thanh toán sau ưu đãi (double)
+ */
+public double cD(double a, int b, double c) {
+    double total = a;
+
+    // Kiểm tra phân hạng thành viên để áp dụng mức chiết khấu phần trăm tương ứng
+    if (b == 1) { 
+        // Hạng Silver: Khách hàng được hưởng ưu đãi giảm 20% trên tổng giá trị đơn hàng gốc
+        total = a * 0.8; 
+    } else if (b == 2) { 
+        // Hạng Gold: Khách hàng được hưởng ưu đãi đặc quyền giảm 30% trên tổng giá trị đơn hàng gốc
+        total = a * 0.7; 
+    } 
+    // Các phân hạng khác (Standard) giữ nguyên giá trị đơn hàng gốc, không được giảm phần trăm
+
+    // Áp dụng giảm trừ từ Voucher hỗ trợ chi phí vận chuyển (Freeship)
+    if (c > 0) {
+        // Trừ trực tiếp giá trị của voucher freeship vào tổng số tiền sau khi đã giảm hạng thành viên
+        total = total - c;
+    }
+
+    // Khống chế điều kiện biên: Đảm bảo số tiền cuối cùng khách trả không bao giờ bị âm
+    if (total < 0) {
+        return 0;
+    }
+
+    return total;
+}
